@@ -50,10 +50,69 @@
     return `${base}/${cleanEndpoint}`;
   }
 
+  /**
+   * Decodifica entidades HTML retornadas pela API (ex.: &amp;, &quot;, &#039;).
+   */
+  function decodeAmaHtml(str) {
+    if (!str || typeof str !== 'string') return str || '';
+    let decoded = str;
+    if (typeof document !== 'undefined') {
+      const textarea = decodeAmaHtml._el || (decodeAmaHtml._el = document.createElement('textarea'));
+      textarea.innerHTML = str;
+      decoded = textarea.value;
+    } else {
+      decoded = str
+        .replace(/&amp;/g, '&')
+        .replace(/&quot;/g, '"')
+        .replace(/&#039;|&apos;/g, "'")
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>');
+    }
+    return decoded.replace(/ & /g, ' e ');
+  }
+
+  const AMA_SKIP_NORMALIZE_KEYS = new Set([
+    'id', 'slug', 'url', 'href', 'link', 'image', 'imagem', 'pdf',
+    'arquivo', 'arquivoUrl', 'avatar', 'authorAvatar', 'coverImage', 'thumb'
+  ]);
+
+  /**
+   * Normaliza recursivamente campos textuais de registros da API (notícias, transparência, editais).
+   */
+  function normalizeAmaRecord(value, key) {
+    if (typeof value === 'string') {
+      if (key && AMA_SKIP_NORMALIZE_KEYS.has(key)) return value;
+      if (/^https?:\/\//i.test(value)) return value;
+      return decodeAmaHtml(value);
+    }
+    if (Array.isArray(value)) {
+      return value.map(v => normalizeAmaRecord(v));
+    }
+    if (value && typeof value === 'object') {
+      const out = {};
+      for (const [k, v] of Object.entries(value)) {
+        out[k] = normalizeAmaRecord(v, k);
+      }
+      return out;
+    }
+    return value;
+  }
+
+  /**
+   * Normaliza uma lista de registros decodificando entidades HTML e substituindo " & " por " e ".
+   */
+  function normalizeAmaRecords(list) {
+    return Array.isArray(list) ? list.map(item => normalizeAmaRecord(item)) : [];
+  }
+
   if (typeof window !== 'undefined') {
     window.isLocalEnvironment = isLocalEnvironment;
     window.getAmaApiBase = getAmaApiBase;
     window.getAmaApiUrl = getAmaApiUrl;
+    window.decodeAmaHtml = decodeAmaHtml;
+    window.normalizeAmaArticle = normalizeAmaRecord;
+    window.normalizeAmaArticles = normalizeAmaRecords;
+    window.normalizeAmaRecords = normalizeAmaRecords;
   }
 })();
 
@@ -111,7 +170,7 @@ const registerAmaAlpineComponents = () => {
     documents: [
       {
         id: 1,
-        title: 'Relatório de Prestação de Contas & ESG',
+        title: 'Relatório de Prestação de Contas e ESG',
         category: 'financeiro',
         date: '2026-01-15',
         type: 'PDF',
@@ -161,7 +220,7 @@ const registerAmaAlpineComponents = () => {
       },
       {
         id: 7,
-        title: 'Termo de Cooperação Técnica — SESC & CRAS Itaqui-Bacanga',
+        title: 'Termo de Cooperação Técnica — SESC e CRAS Itaqui-Bacanga',
         category: 'parcerias',
         date: '2025-03-14',
         type: 'PDF',
@@ -240,6 +299,7 @@ const registerAmaAlpineComponents = () => {
         console.info('Base de editais remota offline ou em modo estático. Tentando catálogo local...');
         await this.loadLocalFallback();
       } finally {
+        this.editais = normalizeAmaRecords(this.editais);
         this.loading = false;
       }
     },
@@ -578,6 +638,7 @@ const registerAmaAlpineComponents = () => {
         this.items = [];
         this.loadedFromApi = false;
       } finally {
+        this.items = normalizeAmaRecords(this.items);
         this.loading = false;
       }
     },
@@ -663,6 +724,162 @@ const registerAmaAlpineComponents = () => {
         location: item.local || 'Sede Instituto AMA - Rua Daniel Márcio, nº 02, Vila Mauro Fecury I, CEP: 65082-621, São Luís - MA'
       });
       return 'https://calendar.google.com/calendar/render?' + params.toString();
+    }
+  }));
+
+  // Componente de Notícias Recentes na Home (consome GET /ama/v2/public/noticias com fallback local)
+  Alpine.data('recentNewsHub', (limit = 3) => ({
+    articles: [],
+    loading: true,
+
+    async init() {
+      await this.fetchRecentNews(limit);
+    },
+
+    async fetchRecentNews(maxItems = 3) {
+      this.loading = true;
+      let items = null;
+
+      try {
+        const apiUrl = (typeof window.getAmaApiUrl === 'function')
+          ? window.getAmaApiUrl('public/noticias')
+          : 'https://api.institutoamabr.org/wp-json/ama/v2/public/noticias';
+
+        const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+        const timeoutId = controller ? setTimeout(() => controller.abort(), 3500) : null;
+
+        const res = await fetch(apiUrl, {
+          signal: controller ? controller.signal : undefined,
+          headers: { 'Accept': 'application/json' }
+        });
+        if (timeoutId) clearTimeout(timeoutId);
+
+        if (res.ok) {
+          const data = await res.json();
+          const parsed = Array.isArray(data) ? data : (data && Array.isArray(data.items) ? data.items : null);
+          if (parsed && parsed.length > 0) {
+            items = parsed;
+          }
+        }
+      } catch (e) {
+        console.info('[Home Notícias] API remota indisponível no ambiente atual. Usando catálogo local.');
+      }
+
+      if (!items) {
+        try {
+          const fallbackRes = await fetch('assets/data/noticias.json');
+          if (fallbackRes.ok) {
+            const fbData = await fallbackRes.json();
+            items = Array.isArray(fbData) ? fbData : (fbData && Array.isArray(fbData.items) ? fbData.items : []);
+          }
+        } catch (err) {
+          console.warn('[Home Notícias] Falha ao carregar catálogo local de notícias:', err);
+          items = [];
+        }
+      }
+
+      const published = (Array.isArray(items) ? items : [])
+        .filter(item => !item.status || item.status === 'publicado');
+
+      const sorted = published
+        .map((item, idx) => ({ item, idx, ts: this.getDateTimestamp(item) }))
+        .sort((a, b) => {
+          if (b.ts !== a.ts) return b.ts - a.ts;
+          return a.idx - b.idx;
+        })
+        .map(entry => entry.item);
+
+      this.articles = sorted.slice(0, maxItems);
+      this.loading = false;
+    },
+
+    decodeHtml(str) {
+      return typeof window.decodeAmaHtml === 'function' ? window.decodeAmaHtml(str) : (str || '');
+    },
+
+    parseDateParts(item) {
+      if (!item) return null;
+      const candidates = [item.isoDate, item.published_at, item.date, item.dateFormatted].filter(Boolean);
+      const monthMap = {
+        jan: 0, janeiro: 0,
+        fev: 1, feb: 1, fevereiro: 1,
+        mar: 2, marco: 2, 'março': 2,
+        abr: 3, apr: 3, abril: 3,
+        mai: 4, may: 4, maio: 4,
+        jun: 5, junho: 5,
+        jul: 6, julho: 6,
+        ago: 7, aug: 7, agosto: 7,
+        set: 8, sep: 8, setembro: 8,
+        out: 9, oct: 9, outubro: 9,
+        nov: 10, novembro: 10,
+        dez: 11, dec: 11, dezembro: 11
+      };
+
+      for (const raw of candidates) {
+        const str = String(raw).trim();
+        const isoMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (isoMatch) {
+          return {
+            year: parseInt(isoMatch[1], 10),
+            monthIndex: parseInt(isoMatch[2], 10) - 1,
+            day: parseInt(isoMatch[3], 10)
+          };
+        }
+
+        const ptLongMatch = str.match(/^(\d{1,2})\s+de\s+([A-Za-zÀ-ÿ]+)\s+de\s+(\d{4})/i);
+        if (ptLongMatch) {
+          const mIdx = monthMap[ptLongMatch[2].toLowerCase()];
+          if (typeof mIdx === 'number') {
+            return {
+              year: parseInt(ptLongMatch[3], 10),
+              monthIndex: mIdx,
+              day: parseInt(ptLongMatch[1], 10)
+            };
+          }
+        }
+
+        const shortMatch = str.match(/^(\d{1,2})\s+([A-Za-zÀ-ÿ]+)[,\s]+(\d{4})/i);
+        if (shortMatch) {
+          const mIdx = monthMap[shortMatch[2].toLowerCase()];
+          if (typeof mIdx === 'number') {
+            return {
+              year: parseInt(shortMatch[3], 10),
+              monthIndex: mIdx,
+              day: parseInt(shortMatch[1], 10)
+            };
+          }
+        }
+      }
+
+      return null;
+    },
+
+    getDateTimestamp(item) {
+      const parts = this.parseDateParts(item);
+      if (!parts) return 0;
+      return new Date(parts.year, parts.monthIndex, parts.day).getTime();
+    },
+
+    formatNewsDate(item) {
+      const parts = this.parseDateParts(item);
+      if (!parts) return (item && (item.dateFormatted || item.date)) ? (item.dateFormatted || item.date) : '';
+      const shortMonths = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+      const dd = String(parts.day).padStart(2, '0');
+      const mmm = shortMonths[parts.monthIndex] || '';
+      return `${dd} de ${mmm}, ${parts.year}`;
+    },
+
+    getIsoDate(item) {
+      const parts = this.parseDateParts(item);
+      if (!parts) return '';
+      const mm = String(parts.monthIndex + 1).padStart(2, '0');
+      const dd = String(parts.day).padStart(2, '0');
+      return `${parts.year}-${mm}-${dd}`;
+    },
+
+    getArticleUrl(article) {
+      const ref = article && (article.id || article.slug);
+      return ref ? ('noticia.html?id=' + encodeURIComponent(ref)) : 'noticias.html';
     }
   }));
 
