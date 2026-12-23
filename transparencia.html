@@ -518,8 +518,8 @@
         <!-- SEÇÃO: FILTROS E DOCUMENTOS OFICIAIS -->
         <section class="py-16 md:py-20 bg-background-500">
             <div class="container mx-auto px-6 lg:px-8">
-                <!-- Barra de Filtros e Busca -->
-                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-10">
+                <!-- Barra de Filtros e Busca (exibida apenas quando há documentos publicados) -->
+                <div x-show="!carregando && documentos.length > 0" x-cloak class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-10">
                     <!-- Abas por Categoria -->
                     <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Categorias de Documentos">
                         <button type="button" 
@@ -661,8 +661,29 @@
                     </template>
                 </div>
 
-                <!-- Estado Vazio: Nenhum Documento Encontrado na Busca -->
-                <div x-show="!carregando && documentosFiltrados.length === 0" class="text-center py-16 bg-white rounded-3xl border border-surface-200 p-8 max-w-lg mx-auto shadow-xs" x-cloak>
+                <!-- Estado Vazio 1: Base sem documentos publicados no momento -->
+                <div x-show="!carregando && documentos.length === 0" class="text-center py-16 bg-white rounded-3xl border border-dashed border-surface-300 p-8 max-w-2xl mx-auto shadow-xs" x-cloak>
+                    <div class="w-16 h-16 bg-primary-50 text-primary-500 rounded-3xl flex items-center justify-center mx-auto mb-4 border border-primary-100">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg md:text-xl font-bold text-stone-800 mb-2">Nenhum documento de transparência disponível no momento</h3>
+                    <p class="text-sm text-neutral-500 mb-6 max-w-md mx-auto leading-relaxed">
+                        As prestações de contas, relatórios ESG, atas constitutivas e certidões fiscais são publicados periodicamente pela diretoria executiva e conselho fiscal.
+                    </p>
+                    <div class="flex flex-wrap items-center justify-center gap-3">
+                        <button type="button" @click="init()" class="inline-flex items-center gap-2 px-5 py-2.5 bg-primary-500 text-white text-xs font-bold rounded-full hover:bg-primary-600 transition-colors shadow-xs">
+                            <span>Atualizar Página</span>
+                        </button>
+                        <a href="ouvidoria.html" class="inline-flex items-center gap-2 px-5 py-2.5 bg-surface-100 text-neutral-700 text-xs font-bold rounded-full hover:bg-surface-200 transition-colors">
+                            <span>Acessar Ouvidoria</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Estado Vazio 2: Nenhum Documento Encontrado na Busca/Filtro -->
+                <div x-show="!carregando && documentos.length > 0 && documentosFiltrados.length === 0" class="text-center py-16 bg-white rounded-3xl border border-surface-200 p-8 max-w-lg mx-auto shadow-xs" x-cloak>
                     <div class="w-16 h-16 bg-surface-100 text-neutral-400 rounded-2xl flex items-center justify-center mx-auto mb-4">
                         <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
@@ -675,6 +696,340 @@
                     <button type="button" @click="categoriaAtiva = 'todos'; termoBusca = ''" class="bg-primary-50 text-primary-600 font-bold px-5 py-2.5 rounded-full text-xs hover:bg-primary-100 transition-colors">
                         Limpar Filtros e Busca
                     </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO: IMPACTO LOCAL, COMPROMISSO GLOBAL (ODS - SVG ANIMADO) -->
+        <section class="py-16 md:py-20 bg-white border-t border-surface-200" id="compromisso-ods" :class="{ 'is-visible': visible }" x-data="{
+            visible: false,
+            hoverOds: null,
+            lockedOds: null,
+            get activeOds() {
+                return this.hoverOds || this.lockedOds;
+            },
+            odsItems: [
+                { id: '1', label: 'ODS 1', title: 'Erradicação da Pobreza', projects: 'Mulheres Empreendedoras · Capacitar', color: '#DF2030' },
+                { id: '3', label: 'ODS 3', title: 'Saúde e Bem-Estar', projects: 'Ação Social AMA · Projeto Acolher', color: '#429440' },
+                { id: '4', label: 'ODS 4', title: 'Educação de Qualidade', projects: 'Projeto Acolher', color: '#BA1827' },
+                { id: '5', label: 'ODS 5', title: 'Igualdade de Gênero', projects: 'Mulheres Empreendedoras', color: '#EF402D' },
+                { id: '8', label: 'ODS 8', title: 'Trabalho Decente e Crescimento Econômico', projects: 'Capacitar · Mulheres Empreendedoras', color: '#931A3B' },
+                { id: '10', label: 'ODS 10', title: 'Redução das Desigualdades', projects: 'Todos os projetos (Geral)', color: '#D6166B' },
+                { id: '17', label: 'ODS 17', title: 'Parcerias e Meios de Implementação', projects: 'Todos os projetos (Geral)', color: '#18456C' }
+            ],
+            init() {
+                if (typeof IntersectionObserver === 'undefined') {
+                    this.visible = true;
+                    return;
+                }
+                const io = new IntersectionObserver((entries) => {
+                    if (entries.some(e => e.isIntersecting)) {
+                        this.visible = true;
+                        io.disconnect();
+                    }
+                }, { threshold: 0.05 });
+                io.observe(this.$el);
+            },
+            toggleOds(id) {
+                this.lockedOds = (this.lockedOds === id) ? null : id;
+            }
+        }">
+            <style>
+                #compromisso-ods .ods-slice {
+                    opacity: 0;
+                    transform-origin: 520px 265px;
+                    transform: scale(0.76);
+                    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease, filter 0.25s ease;
+                    cursor: pointer;
+                    outline: none;
+                }
+                #compromisso-ods.is-visible .ods-slice {
+                    opacity: 1;
+                    transform: translate(0, 0) scale(1);
+                }
+                #compromisso-ods.is-visible .ods-slice.is-dimmed {
+                    opacity: 0.45;
+                }
+                #compromisso-ods.is-visible .ods-slice.is-active {
+                    opacity: 1;
+                    transform: translate(var(--nx, 0px), var(--ny, 0px)) scale(1.03);
+                    filter: drop-shadow(0 8px 16px rgba(45, 40, 37, 0.18));
+                }
+                #compromisso-ods .ods-line {
+                    stroke-dasharray: 1;
+                    stroke-dashoffset: 1;
+                    transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, stroke-width 0.25s ease;
+                }
+                #compromisso-ods.is-visible .ods-line {
+                    stroke-dashoffset: 0;
+                }
+                #compromisso-ods.is-visible .ods-line.is-dimmed {
+                    opacity: 0.28;
+                }
+                #compromisso-ods.is-visible .ods-line.is-active {
+                    stroke-width: 2.6;
+                }
+                #compromisso-ods .ods-label {
+                    opacity: 0;
+                    transform: translateY(6px);
+                    transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+                    cursor: pointer;
+                }
+                #compromisso-ods.is-visible .ods-label {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+                #compromisso-ods.is-visible .ods-label.is-dimmed {
+                    opacity: 0.38;
+                }
+                #compromisso-ods .ods-badge {
+                    opacity: 0;
+                    transition: opacity 0.7s ease 0.55s;
+                }
+                #compromisso-ods.is-visible .ods-badge {
+                    opacity: 1;
+                }
+                #compromisso-ods .ods-desktop-only { display: none; }
+                #compromisso-ods .ods-mobile-only { display: block; }
+                @media (min-width: 768px) {
+                    #compromisso-ods .ods-desktop-only { display: block; }
+                    #compromisso-ods .ods-mobile-only { display: none; }
+                }
+                @media (prefers-reduced-motion: reduce) {
+                    #compromisso-ods .ods-slice,
+                    #compromisso-ods .ods-line,
+                    #compromisso-ods .ods-label,
+                    #compromisso-ods .ods-badge {
+                        transition: none !important;
+                        opacity: 1 !important;
+                        transform: none !important;
+                        stroke-dashoffset: 0 !important;
+                    }
+                }
+            </style>
+            <div class="container mx-auto px-6 lg:px-8" :class="{ 'is-visible': visible }">
+                <div class="max-w-3xl mx-auto text-center space-y-3 mb-8 md:mb-10">
+                    <span class="inline-block text-xs font-bold text-primary-600 uppercase tracking-widest">Agenda 2030 e Transparência de Impacto</span>
+                    <h2 class="font-extrabold text-3xl sm:text-4xl text-primary-500 tracking-tight">Impacto local, compromisso global.</h2>
+                    <p class="text-sm text-neutral-600 leading-relaxed max-w-2xl mx-auto">
+                        Nossas frentes de atuação na Vila Mauro Fecury I conectam resultados comunitários auditáveis aos Objetivos de Desenvolvimento Sustentável (ODS). Passe o cursor ou toque em uma fatia para destacar cada frente.
+                    </p>
+                </div>
+
+                <!-- DESKTOP: Gráfico Vetorial Completo com Linhas Conectoras -->
+                <div class="ods-desktop-only max-w-5xl mx-auto" :class="{ 'is-visible': visible }">
+                    <svg class="w-full h-auto overflow-visible" viewBox="0 0 1080 515" role="img" aria-label="Gráfico de alinhamento dos projetos do Instituto AMA aos Objetivos de Desenvolvimento Sustentável: ODS 1, 3, 4, 5, 8, 10 e 17">
+                        <defs>
+                            <path id="ods-gerais-arc" d="M 329.5 349.5 A 196.0 196.0 0 0 1 351.2 144.8" fill="none"></path>
+                        </defs>
+
+                        <!-- Arco curvo: GERAIS (TODOS OS PROJETOS) -->
+                        <g class="ods-badge">
+                            <path d="M 329.5 349.5 A 196.0 196.0 0 0 1 351.2 144.8" fill="none" stroke="#E2DDD5" stroke-width="29" stroke-linecap="round"></path>
+                            <path d="M 329.5 349.5 A 196.0 196.0 0 0 1 351.2 144.8" fill="none" stroke="#F4F1EC" stroke-width="26" stroke-linecap="round"></path>
+                            <text fill="#2D2825" font-family="Poppins, sans-serif" font-size="11.5" font-weight="600" letter-spacing="0.9">
+                                <textPath href="#ods-gerais-arc" startOffset="50%" text-anchor="middle" dominant-baseline="central">GERAIS (TODOS OS PROJETOS)</textPath>
+                            </text>
+                        </g>
+
+                        <!-- Linhas conectoras -->
+                        <path class="ods-line" pathLength="1" d="M 548.9 92.4 L 548.9 56 L 716 56" fill="none" stroke="#DF2030" stroke-width="1.6" style="transition-delay: 0.22s" :class="{ 'is-active': activeOds === '1', 'is-dimmed': activeOds && activeOds !== '1' }"></path>
+                        <path class="ods-line" pathLength="1" d="M 646 146 L 752 146" fill="none" stroke="#429440" stroke-width="1.6" style="transition-delay: 0.30s" :class="{ 'is-active': activeOds === '3', 'is-dimmed': activeOds && activeOds !== '3' }"></path>
+                        <path class="ods-line" pathLength="1" d="M 692 238 L 752 238" fill="none" stroke="#BA1827" stroke-width="1.6" style="transition-delay: 0.38s" :class="{ 'is-active': activeOds === '4', 'is-dimmed': activeOds && activeOds !== '4' }"></path>
+                        <path class="ods-line" pathLength="1" d="M 681 334 L 752 334" fill="none" stroke="#EF402D" stroke-width="1.6" style="transition-delay: 0.46s" :class="{ 'is-active': activeOds === '5', 'is-dimmed': activeOds && activeOds !== '5' }"></path>
+                        <path class="ods-line" pathLength="1" d="M 560 436 L 560 460 L 696 460" fill="none" stroke="#931A3B" stroke-width="1.6" style="transition-delay: 0.54s" :class="{ 'is-active': activeOds === '8', 'is-dimmed': activeOds && activeOds !== '8' }"></path>
+                        <path class="ods-line" pathLength="1" d="M 421.5 105.4 L 421.5 58 L 352 58" fill="none" stroke="#D6166B" stroke-width="1.6" style="transition-delay: 0.62s" :class="{ 'is-active': activeOds === '10', 'is-dimmed': activeOds && activeOds !== '10' }"></path>
+                        <path class="ods-line" pathLength="1" d="M 380 390 L 284 390" fill="none" stroke="#18456C" stroke-width="1.6" style="transition-delay: 0.70s" :class="{ 'is-active': activeOds === '17', 'is-dimmed': activeOds && activeOds !== '17' }"></path>
+
+                        <!-- Fatias interativas -->
+                        <g class="ods-slice" tabindex="0" role="button" aria-label="ODS 1: Erradicação da Pobreza" style="--nx: 1.3px; --ny: -7.9px; transition-delay: 0.05s" :class="{ 'is-active': activeOds === '1', 'is-dimmed': activeOds && activeOds !== '1' }" @mouseenter="hoverOds = '1'" @mouseleave="hoverOds = null" @focus="hoverOds = '1'" @blur="hoverOds = null" @click="toggleOds('1')">
+                            <path d="M 520.0 265.0 L 520.0 90.0 A 175.0 175.0 0 0 1 577.0 99.5 Z" fill="#DF2030"></path>
+                            <text x="541" y="143" fill="#FFFFFF" font-family="Poppins, sans-serif" font-size="29" font-weight="700" text-anchor="middle" dominant-baseline="central">1</text>
+                        </g>
+
+                        <g class="ods-slice" tabindex="0" role="button" aria-label="ODS 3: Saúde e Bem-Estar" style="--nx: 4.7px; --ny: -6.5px; transition-delay: 0.13s" :class="{ 'is-active': activeOds === '3', 'is-dimmed': activeOds && activeOds !== '3' }" @mouseenter="hoverOds = '3'" @mouseleave="hoverOds = null" @focus="hoverOds = '3'" @blur="hoverOds = null" @click="toggleOds('3')">
+                            <path d="M 520.0 265.0 L 577.0 99.5 A 175.0 175.0 0 0 1 659.8 159.7 Z" fill="#429440"></path>
+                            <text x="588" y="172" fill="#FFFFFF" font-family="Poppins, sans-serif" font-size="29" font-weight="700" text-anchor="middle" dominant-baseline="central">3</text>
+                        </g>
+
+                        <g class="ods-slice" tabindex="0" role="button" aria-label="ODS 4: Educação de Qualidade" style="--nx: 7.5px; --ny: -2.7px; transition-delay: 0.21s" :class="{ 'is-active': activeOds === '4', 'is-dimmed': activeOds && activeOds !== '4' }" @mouseenter="hoverOds = '4'" @mouseleave="hoverOds = null" @focus="hoverOds = '4'" @blur="hoverOds = null" @click="toggleOds('4')">
+                            <path d="M 520.0 265.0 L 659.8 159.7 A 175.0 175.0 0 0 1 694.9 258.9 Z" fill="#BA1827"></path>
+                            <text x="629" y="226" fill="#FFFFFF" font-family="Poppins, sans-serif" font-size="29" font-weight="700" text-anchor="middle" dominant-baseline="central">4</text>
+                        </g>
+
+                        <g class="ods-slice" tabindex="0" role="button" aria-label="ODS 5: Igualdade de Gênero" style="--nx: 7.5px; --ny: 2.9px; transition-delay: 0.29s" :class="{ 'is-active': activeOds === '5', 'is-dimmed': activeOds && activeOds !== '5' }" @mouseenter="hoverOds = '5'" @mouseleave="hoverOds = null" @focus="hoverOds = '5'" @blur="hoverOds = null" @click="toggleOds('5')">
+                            <path d="M 520.0 265.0 L 694.9 258.9 A 175.0 175.0 0 0 1 645.9 386.6 Z" fill="#EF402D"></path>
+                            <text x="628" y="306" fill="#FFFFFF" font-family="Poppins, sans-serif" font-size="29" font-weight="700" text-anchor="middle" dominant-baseline="central">5</text>
+                        </g>
+
+                        <g class="ods-slice" tabindex="0" role="button" aria-label="ODS 8: Trabalho Decente e Crescimento Econômico" style="--nx: 1.7px; --ny: 7.8px; transition-delay: 0.37s" :class="{ 'is-active': activeOds === '8', 'is-dimmed': activeOds && activeOds !== '8' }" @mouseenter="hoverOds = '8'" @mouseleave="hoverOds = null" @focus="hoverOds = '8'" @blur="hoverOds = null" @click="toggleOds('8')">
+                            <path d="M 520.0 265.0 L 645.9 386.6 A 175.0 175.0 0 0 1 454.4 427.3 Z" fill="#931A3B"></path>
+                            <text x="544" y="378" fill="#FFFFFF" font-family="Poppins, sans-serif" font-size="29" font-weight="700" text-anchor="middle" dominant-baseline="central">8</text>
+                        </g>
+
+                        <g class="ods-slice" tabindex="0" role="button" aria-label="ODS 10: Redução das Desigualdades" style="--nx: -4.0px; --ny: -6.9px; transition-delay: 0.45s" :class="{ 'is-active': activeOds === '10', 'is-dimmed': activeOds && activeOds !== '10' }" @mouseenter="hoverOds = '10'" @mouseleave="hoverOds = null" @focus="hoverOds = '10'" @blur="hoverOds = null" @click="toggleOds('10')">
+                            <path d="M 509.0 257.0 L 362.2 161.7 A 175.0 175.0 0 0 1 499.8 82.2 Z" fill="#D6166B"></path>
+                            <text x="452" y="159" fill="#FFFFFF" font-family="Poppins, sans-serif" font-size="29" font-weight="700" text-anchor="middle" dominant-baseline="central">10</text>
+                        </g>
+
+                        <g class="ods-slice" tabindex="0" role="button" aria-label="ODS 17: Parcerias e Meios de Implementação" style="--nx: -7.6px; --ny: 2.5px; transition-delay: 0.53s" :class="{ 'is-active': activeOds === '17', 'is-dimmed': activeOds && activeOds !== '17' }" @mouseenter="hoverOds = '17'" @mouseleave="hoverOds = null" @focus="hoverOds = '17'" @blur="hoverOds = null" @click="toggleOds('17')">
+                            <path d="M 506.0 269.0 L 432.0 427.6 A 175.0 175.0 0 0 1 351.5 186.8 Z" fill="#18456C"></path>
+                            <text x="406" y="302" fill="#FFFFFF" font-family="Poppins, sans-serif" font-size="29" font-weight="700" text-anchor="middle" dominant-baseline="central">17</text>
+                        </g>
+
+                        <!-- Rótulos Direita -->
+                        <g class="ods-label" style="transition-delay: 0.30s" :class="{ 'is-dimmed': activeOds && activeOds !== '1' }" @mouseenter="hoverOds = '1'" @mouseleave="hoverOds = null" @click="toggleOds('1')">
+                            <text x="728" y="54" fill="#1F1B18" font-family="Poppins, sans-serif" font-size="14.5" font-weight="700">ODS 1 · Erradicação da Pobreza</text>
+                            <text x="728" y="75" fill="#57534E" font-family="Poppins, sans-serif" font-size="13.5" font-weight="400">Mulheres Empreendedoras · Capacitar</text>
+                        </g>
+
+                        <g class="ods-label" style="transition-delay: 0.38s" :class="{ 'is-dimmed': activeOds && activeOds !== '3' }" @mouseenter="hoverOds = '3'" @mouseleave="hoverOds = null" @click="toggleOds('3')">
+                            <text x="764" y="144" fill="#1F1B18" font-family="Poppins, sans-serif" font-size="14.5" font-weight="700">ODS 3 · Saúde e Bem-Estar</text>
+                            <text x="764" y="165" fill="#57534E" font-family="Poppins, sans-serif" font-size="13.5" font-weight="400">Ação Social AMA · Projeto Acolher</text>
+                        </g>
+
+                        <g class="ods-label" style="transition-delay: 0.46s" :class="{ 'is-dimmed': activeOds && activeOds !== '4' }" @mouseenter="hoverOds = '4'" @mouseleave="hoverOds = null" @click="toggleOds('4')">
+                            <text x="764" y="236" fill="#1F1B18" font-family="Poppins, sans-serif" font-size="14.5" font-weight="700">ODS 4 · Educação de Qualidade</text>
+                            <text x="764" y="257" fill="#57534E" font-family="Poppins, sans-serif" font-size="13.5" font-weight="400">Projeto Acolher</text>
+                        </g>
+
+                        <g class="ods-label" style="transition-delay: 0.54s" :class="{ 'is-dimmed': activeOds && activeOds !== '5' }" @mouseenter="hoverOds = '5'" @mouseleave="hoverOds = null" @click="toggleOds('5')">
+                            <text x="764" y="332" fill="#1F1B18" font-family="Poppins, sans-serif" font-size="14.5" font-weight="700">ODS 5 · Igualdade de Gênero</text>
+                            <text x="764" y="353" fill="#57534E" font-family="Poppins, sans-serif" font-size="13.5" font-weight="400">Mulheres Empreendedoras</text>
+                        </g>
+
+                        <g class="ods-label" style="transition-delay: 0.62s" :class="{ 'is-dimmed': activeOds && activeOds !== '8' }" @mouseenter="hoverOds = '8'" @mouseleave="hoverOds = null" @click="toggleOds('8')">
+                            <text x="708" y="454" fill="#1F1B18" font-family="Poppins, sans-serif" font-size="14.5" font-weight="700">ODS 8 · Trabalho Decente</text>
+                            <text x="708" y="473" fill="#1F1B18" font-family="Poppins, sans-serif" font-size="14.5" font-weight="700">e Crescimento Econômico</text>
+                            <text x="708" y="494" fill="#57534E" font-family="Poppins, sans-serif" font-size="13.5" font-weight="400">Capacitar · Mulheres Empreendedoras</text>
+                        </g>
+
+                        <!-- Rótulos Esquerda -->
+                        <g class="ods-label" style="transition-delay: 0.70s" :class="{ 'is-dimmed': activeOds && activeOds !== '10' }" @mouseenter="hoverOds = '10'" @mouseleave="hoverOds = null" @click="toggleOds('10')">
+                            <text x="340" y="56" text-anchor="end" fill="#1F1B18" font-family="Poppins, sans-serif" font-size="14.5" font-weight="700">ODS 10 · Redução das Desigualdades</text>
+                            <text x="340" y="77" text-anchor="end" fill="#57534E" font-family="Poppins, sans-serif" font-size="13.5" font-weight="400">Todos os projetos (Geral)</text>
+                        </g>
+
+                        <g class="ods-label" style="transition-delay: 0.78s" :class="{ 'is-dimmed': activeOds && activeOds !== '17' }" @mouseenter="hoverOds = '17'" @mouseleave="hoverOds = null" @click="toggleOds('17')">
+                            <text x="272" y="384" text-anchor="end" fill="#1F1B18" font-family="Poppins, sans-serif" font-size="14.5" font-weight="700">ODS 17 · Parcerias e Meios</text>
+                            <text x="272" y="403" text-anchor="end" fill="#1F1B18" font-family="Poppins, sans-serif" font-size="14.5" font-weight="700">de Implementação</text>
+                            <text x="272" y="424" text-anchor="end" fill="#57534E" font-family="Poppins, sans-serif" font-size="13.5" font-weight="400">Todos os projetos (Geral)</text>
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- MOBILE: Pizza SVG focada + Lista Interativa Legível -->
+                <div class="ods-mobile-only max-w-md mx-auto space-y-6" :class="{ 'is-visible': visible }">
+                    <svg class="w-full h-auto max-w-xs mx-auto overflow-visible" viewBox="295 65 425 390" role="img" aria-label="Gráfico interativo dos ODS do Instituto AMA">
+                        <defs>
+                            <path id="ods-gerais-arc-mob" d="M 329.5 349.5 A 196.0 196.0 0 0 1 351.2 144.8" fill="none"></path>
+                        </defs>
+                        <g class="ods-badge">
+                            <path d="M 329.5 349.5 A 196.0 196.0 0 0 1 351.2 144.8" fill="none" stroke="#E2DDD5" stroke-width="29" stroke-linecap="round"></path>
+                            <path d="M 329.5 349.5 A 196.0 196.0 0 0 1 351.2 144.8" fill="none" stroke="#F4F1EC" stroke-width="26" stroke-linecap="round"></path>
+                            <text fill="#2D2825" font-family="Poppins, sans-serif" font-size="11.5" font-weight="600" letter-spacing="0.8">
+                                <textPath href="#ods-gerais-arc-mob" startOffset="50%" text-anchor="middle" dominant-baseline="central">GERAIS (TODOS OS PROJETOS)</textPath>
+                            </text>
+                        </g>
+                        <g class="ods-slice" style="--nx: 1.3px; --ny: -7.9px; transition-delay: 0.05s" :class="{ 'is-active': activeOds === '1', 'is-dimmed': activeOds && activeOds !== '1' }" @click="toggleOds('1')">
+                            <path d="M 520.0 265.0 L 520.0 90.0 A 175.0 175.0 0 0 1 577.0 99.5 Z" fill="#DF2030"></path>
+                            <text x="541" y="143" fill="#FFFFFF" font-family="Poppins, sans-serif" font-size="29" font-weight="700" text-anchor="middle" dominant-baseline="central">1</text>
+                        </g>
+                        <g class="ods-slice" style="--nx: 4.7px; --ny: -6.5px; transition-delay: 0.13s" :class="{ 'is-active': activeOds === '3', 'is-dimmed': activeOds && activeOds !== '3' }" @click="toggleOds('3')">
+                            <path d="M 520.0 265.0 L 577.0 99.5 A 175.0 175.0 0 0 1 659.8 159.7 Z" fill="#429440"></path>
+                            <text x="588" y="172" fill="#FFFFFF" font-family="Poppins, sans-serif" font-size="29" font-weight="700" text-anchor="middle" dominant-baseline="central">3</text>
+                        </g>
+                        <g class="ods-slice" style="--nx: 7.5px; --ny: -2.7px; transition-delay: 0.21s" :class="{ 'is-active': activeOds === '4', 'is-dimmed': activeOds && activeOds !== '4' }" @click="toggleOds('4')">
+                            <path d="M 520.0 265.0 L 659.8 159.7 A 175.0 175.0 0 0 1 694.9 258.9 Z" fill="#BA1827"></path>
+                            <text x="629" y="226" fill="#FFFFFF" font-family="Poppins, sans-serif" font-size="29" font-weight="700" text-anchor="middle" dominant-baseline="central">4</text>
+                        </g>
+                        <g class="ods-slice" style="--nx: 7.5px; --ny: 2.9px; transition-delay: 0.29s" :class="{ 'is-active': activeOds === '5', 'is-dimmed': activeOds && activeOds !== '5' }" @click="toggleOds('5')">
+                            <path d="M 520.0 265.0 L 694.9 258.9 A 175.0 175.0 0 0 1 645.9 386.6 Z" fill="#EF402D"></path>
+                            <text x="628" y="306" fill="#FFFFFF" font-family="Poppins, sans-serif" font-size="29" font-weight="700" text-anchor="middle" dominant-baseline="central">5</text>
+                        </g>
+                        <g class="ods-slice" style="--nx: 1.7px; --ny: 7.8px; transition-delay: 0.37s" :class="{ 'is-active': activeOds === '8', 'is-dimmed': activeOds && activeOds !== '8' }" @click="toggleOds('8')">
+                            <path d="M 520.0 265.0 L 645.9 386.6 A 175.0 175.0 0 0 1 454.4 427.3 Z" fill="#931A3B"></path>
+                            <text x="544" y="378" fill="#FFFFFF" font-family="Poppins, sans-serif" font-size="29" font-weight="700" text-anchor="middle" dominant-baseline="central">8</text>
+                        </g>
+                        <g class="ods-slice" style="--nx: -4.0px; --ny: -6.9px; transition-delay: 0.45s" :class="{ 'is-active': activeOds === '10', 'is-dimmed': activeOds && activeOds !== '10' }" @click="toggleOds('10')">
+                            <path d="M 509.0 257.0 L 362.2 161.7 A 175.0 175.0 0 0 1 499.8 82.2 Z" fill="#D6166B"></path>
+                            <text x="452" y="159" fill="#FFFFFF" font-family="Poppins, sans-serif" font-size="29" font-weight="700" text-anchor="middle" dominant-baseline="central">10</text>
+                        </g>
+                        <g class="ods-slice" style="--nx: -7.6px; --ny: 2.5px; transition-delay: 0.53s" :class="{ 'is-active': activeOds === '17', 'is-dimmed': activeOds && activeOds !== '17' }" @click="toggleOds('17')">
+                            <path d="M 506.0 269.0 L 432.0 427.6 A 175.0 175.0 0 0 1 351.5 186.8 Z" fill="#18456C"></path>
+                            <text x="406" y="302" fill="#FFFFFF" font-family="Poppins, sans-serif" font-size="29" font-weight="700" text-anchor="middle" dominant-baseline="central">17</text>
+                        </g>
+                    </svg>
+
+                    <div class="space-y-2.5">
+                        <template x-for="item in odsItems" :key="item.id">
+                            <button type="button" @click="toggleOds(item.id)" class="w-full text-left p-3.5 rounded-2xl border transition-all flex items-start gap-3" :class="activeOds === item.id ? 'bg-surface-50 border-primary-300 shadow-sm' : 'bg-white border-surface-200'">
+                                <span class="inline-flex items-center justify-center rounded-xl text-white font-bold text-xs shrink-0" :style="`background-color: ${item.color}; width: 2.25rem; height: 2.25rem;`" x-text="item.id"></span>
+                                <div>
+                                    <span class="block text-xs font-bold text-neutral-900" x-text="`${item.label} · ${item.title}`"></span>
+                                    <span class="block text-xs text-neutral-500" x-text="item.projects"></span>
+                                </div>
+                            </button>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Nota de Rodapé da Seção ODS -->
+                <div class="mt-10 pt-6 border-t border-surface-200 max-w-3xl mx-auto text-center">
+                    <p class="text-xs text-neutral-500 leading-relaxed">
+                        <strong class="text-stone-700">Instituto AMA e Agenda 2030:</strong> Atuação independente alinhada aos Objetivos de Desenvolvimento Sustentável (ODS 1, 3, 4, 5, 8, 10 e 17), unindo parcerias multissetoriais e transparência para transformar realidades na Região Itaqui-Bacanga.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO: CADERNO DE POLÍTICAS INSTITUCIONAIS (7 INSTRUMENTOS FORMAIS) -->
+        <section class="py-16 md:py-20 bg-background-500 border-t border-surface-200" id="politicas-institucionais">
+            <div class="container mx-auto px-6 lg:px-8">
+                <div class="max-w-3xl mx-auto text-center space-y-3 mb-12">
+                    <span class="inline-block text-xs font-bold text-primary-600 uppercase tracking-widest">Governança e Integridade • Art. 5º do Estatuto Social</span>
+                    <h2 class="font-extrabold text-2xl sm:text-3xl md:text-4xl text-primary-500 tracking-tight">Caderno de Políticas Institucionais</h2>
+                    <p class="text-sm text-neutral-600 leading-relaxed max-w-2xl mx-auto">
+                        Operamos sob rigoroso arcabouço de integridade composto por 7 instrumentos formais que garantem proteção humana, conformidade e segurança a parceiros e beneficiários.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+                    <div class="bg-white border border-surface-200 rounded-3xl p-6 space-y-2.5 shadow-xs">
+                        <span class="inline-block text-xs font-extrabold text-primary-600 uppercase tracking-widest">01 · Ética</span>
+                        <h3 class="text-base font-bold text-stone-800">Código de Ética e Conduta</h3>
+                        <p class="text-xs text-neutral-600 leading-relaxed">Define padrões de respeito, impessoalidade, neutralidade político-partidária e proibição de condicionamento de atendimento.</p>
+                    </div>
+                    <div class="bg-white border border-surface-200 rounded-3xl p-6 space-y-2.5 shadow-xs">
+                        <span class="inline-block text-xs font-extrabold text-primary-600 uppercase tracking-widest">02 · Compliance</span>
+                        <h3 class="text-base font-bold text-stone-800">Prevenção PLD/FT</h3>
+                        <p class="text-xs text-neutral-600 leading-relaxed">Verificação rigorosa de integridade de doadores, parceiros e fornecedores em listas de sanções nacionais e internacionais.</p>
+                    </div>
+                    <div class="bg-white border border-surface-200 rounded-3xl p-6 space-y-2.5 shadow-xs">
+                        <span class="inline-block text-xs font-extrabold text-primary-600 uppercase tracking-widest">03 · Proteção Humana</span>
+                        <h3 class="text-base font-bold text-stone-800">Proteção Infantil (PSEA)</h3>
+                        <p class="text-xs text-neutral-600 leading-relaxed">Seleção segura com certidão de antecedentes, regras rígidas de conduta e escuta protegida alinhada ao ECA.</p>
+                    </div>
+                    <div class="bg-white border border-surface-200 rounded-3xl p-6 space-y-2.5 shadow-xs">
+                        <span class="inline-block text-xs font-extrabold text-primary-600 uppercase tracking-widest">04 · Escuta Segura</span>
+                        <h3 class="text-base font-bold text-stone-800">Regulamento do Canal de Denúncias</h3>
+                        <p class="text-xs text-neutral-600 leading-relaxed">Garantia de sigilo absoluto, opção de anonimato e proteção contra retaliação por e-mail, formulário on-line, urna física ou atendimento presencial.</p>
+                    </div>
+                    <div class="bg-white border border-surface-200 rounded-3xl p-6 space-y-2.5 shadow-xs">
+                        <span class="inline-block text-xs font-extrabold text-primary-600 uppercase tracking-widest">05 · Integridade</span>
+                        <h3 class="text-base font-bold text-stone-800">Integridade, Antifraude e Anticorrupção</h3>
+                        <p class="text-xs text-neutral-600 leading-relaxed">Tolerância zero a fraudes ou irregularidades, ética concorrencial, rastreabilidade bancária total e prestação de contas documentada.</p>
+                    </div>
+                    <div class="bg-white border border-surface-200 rounded-3xl p-6 space-y-2.5 shadow-xs">
+                        <span class="inline-block text-xs font-extrabold text-primary-600 uppercase tracking-widest">06 · Operação</span>
+                        <h3 class="text-base font-bold text-stone-800">Política de Compras e Contratações</h3>
+                        <p class="text-xs text-neutral-600 leading-relaxed">Critérios de economicidade, pesquisa de mercado, atesto transparente de recebimento e arquivo probatório por 10 anos.</p>
+                    </div>
+                    <div class="bg-white border border-surface-200 rounded-3xl p-6 space-y-2.5 shadow-xs">
+                        <span class="inline-block text-xs font-extrabold text-primary-600 uppercase tracking-widest">07 · Privacidade</span>
+                        <h3 class="text-base font-bold text-stone-800">Proteção de Dados (LGPD) e Direito de Imagem</h3>
+                        <p class="text-xs text-neutral-600 leading-relaxed">Coleta mínima necessária, sigilo cadastral e exigência de autorização prévia por escrito para uso de imagem.</p>
+                    </div>
                 </div>
             </div>
         </section>

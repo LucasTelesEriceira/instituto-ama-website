@@ -377,16 +377,226 @@
 <div class="space-y-6 lg:col-span-8 xl:col-span-7 anim delay-1">
 <h1 class="font-extrabold font-sans leading-[1.15] text-3xl text-balance text-primary-500 tracking-tight md:max-w-md lg:max-w-lg lg:text-4xl">
                             Amor que acolhe. Sabedoria que transforma. </h1>
-<div class="font-sans leading-relaxed space-y-4 text-accent-800 text-lg">
+<div class="font-sans leading-relaxed space-y-4 text-accent-800 text-base">
 <p class="bg-primary-100/50 border-[#FF7C67] border-l-4 pl-4 pr-2 py-2 rounded-r-xl">
                                 Fundado em 2021 por José Ribamar de Jesus Chagas na Vila Mauro Fecury I (região do Itaqui-Bacanga, São Luís/MA), o Instituto AMA é uma associação civil sem fins lucrativos que nasceu do compromisso de transformar a solidariedade comunitária em desenvolvimento humano e autonomia social sustentável. </p>
 <p>
                                 O que começou como um movimento comunitário de apoio emergencial a famílias vulneráveis evoluiu para uma instituição de referência em engenharia de impacto social, estruturada sobre três pilares inegociáveis: Acolhimento, para resgatar a dignidade; Mentoria, para ensinar o caminho da autonomia; e Assistência, para suprir as necessidades com dados e responsabilidade. </p>
 </div>
 </div>
-<!-- Highlight Card / Selo de Origem -->
+<!-- Highlight Card / Selo B2C -->
 <div class="hidden lg:col-span-4 lg:inline lg:w-full xl:col-span-5 anim delay-2">
-<img alt="Selo de Origem Instituto AMA" class="duration-500 object-contain transition-transform w-full group-hover:rotate-3 group-hover:scale-105 lg:mx-auto lg:w-80" src="assets/logo/selo.svg"/>
+<img alt="Selo Instituto AMA — Amor que Acolhe, Sabedoria que Transforma" class="duration-500 object-contain transition-transform w-full group-hover:rotate-3 group-hover:scale-105 lg:mx-auto lg:w-80" src="assets/logo/selo-b2c.webp"/>
+</div>
+</div>
+</div>
+</section>
+<!-- Linha do Tempo Institucional (2021 - 2027+) -->
+<section class="bg-white border-t border-surface-200 py-20" id="trajetoria" :class="{ 'is-visible': visible }" x-data="{
+    visible: false,
+    init() {
+        if (typeof IntersectionObserver === 'undefined') { this.visible = true; return; }
+        const io = new IntersectionObserver((entries) => {
+            if (entries.some(e => e.isIntersecting)) { this.visible = true; io.disconnect(); }
+        }, { threshold: 0.05 });
+        io.observe(this.$el);
+    }
+}">
+<style>
+    #trajetoria .ama-tl-wrap {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+        padding-left: 2rem;
+    }
+    #trajetoria .ama-tl-line {
+        position: absolute;
+        left: 0.55rem;
+        top: 0.5rem;
+        bottom: 0.5rem;
+        width: 2px;
+        background: linear-gradient(180deg, #C7A47D 0%, #AF865D 50%, #634D44 100%);
+        transform-origin: top center;
+        transform: scaleY(0);
+        transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #trajetoria.is-visible .ama-tl-line {
+        transform: scaleY(1);
+    }
+    #trajetoria .ama-tl-item {
+        position: relative;
+        opacity: 0;
+        transform: translateY(14px);
+        transition: opacity 0.55s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #trajetoria.is-visible .ama-tl-item {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    #trajetoria .ama-tl-dot {
+        position: absolute;
+        left: -2rem;
+        top: 0.25rem;
+        width: 1.15rem;
+        height: 1.15rem;
+        border-radius: 9999px;
+        background-color: var(--tl-color, #AF865D);
+        transition: transform 0.25s ease;
+    }
+    #trajetoria .ama-tl-item:hover .ama-tl-dot {
+        transform: scale(1.22);
+    }
+    #trajetoria .ama-tl-year {
+        font-size: 1.25rem;
+        font-weight: 800;
+        line-height: 1.2;
+        color: var(--tl-color, #AF865D);
+        margin-bottom: 0.35rem;
+    }
+    #trajetoria .ama-tl-title {
+        font-size: 0.95rem;
+        font-weight: 700;
+        line-height: 1.3;
+        color: var(--tl-color, #AF865D);
+        margin-bottom: 0.45rem;
+    }
+    #trajetoria .ama-tl-desc {
+        font-size: 0.8rem;
+        line-height: 1.5;
+        color: #4A4542;
+    }
+    @media (min-width: 1024px) {
+        #trajetoria .ama-tl-wrap {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 1.5rem;
+            padding-left: 0;
+            padding-top: 0.5rem;
+        }
+        #trajetoria .ama-tl-line {
+            left: 1rem;
+            right: 1rem;
+            top: 3.98rem;
+            bottom: auto;
+            width: auto;
+            height: 2px;
+            background: linear-gradient(90deg, #C7A47D 0%, #AF865D 48%, #634D44 100%);
+            transform-origin: left center;
+            transform: scaleX(0);
+        }
+        #trajetoria.is-visible .ama-tl-line {
+            transform: scaleX(1);
+        }
+        #trajetoria .ama-tl-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 0 0.25rem;
+        }
+        #trajetoria .ama-tl-year {
+            font-size: 1.35rem;
+            margin-bottom: 1.2rem;
+            order: 1;
+        }
+        #trajetoria .ama-tl-dot {
+            position: relative;
+            left: auto;
+            top: auto;
+            width: 1.35rem;
+            height: 1.35rem;
+            margin-bottom: 1.25rem;
+            order: 2;
+            z-index: 2;
+        }
+        #trajetoria .ama-tl-body {
+            order: 3;
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        #trajetoria .ama-tl-line,
+        #trajetoria .ama-tl-item {
+            transition: none !important;
+            opacity: 1 !important;
+            transform: none !important;
+        }
+    }
+</style>
+<div class="container mx-auto px-4 lg:px-8">
+<div class="max-w-3xl mb-16 space-y-3 anim delay-1">
+<span class="inline-block font-bold text-primary-600 text-xs uppercase tracking-widest">2021 — 2027+</span>
+<h2 class="font-extrabold font-sans text-3xl text-primary-500 tracking-tight md:text-4xl">Nossa Trajetória de Impacto</h2>
+</div>
+<div class="ama-tl-wrap">
+<div class="ama-tl-line" aria-hidden="true"></div>
+<div class="ama-tl-item" style="--tl-color: #AF865D; transition-delay: 0.08s;">
+<span class="ama-tl-dot" aria-hidden="true"></span>
+<div class="ama-tl-year">2021</div>
+<div class="ama-tl-body">
+<h3 class="ama-tl-title">Origem e Fundação</h3>
+<p class="ama-tl-desc">Diagnóstico comunitário e fundação do AMA</p>
+</div>
+</div>
+<div class="ama-tl-item" style="--tl-color: #AF865D; transition-delay: 0.18s;">
+<span class="ama-tl-dot" aria-hidden="true"></span>
+<div class="ama-tl-year">2022/23</div>
+<div class="ama-tl-body">
+<h3 class="ama-tl-title">Reconhecimento Público</h3>
+<p class="ama-tl-desc">Utilidade Pública Municipal / Estadual e Medalha Estácio</p>
+</div>
+</div>
+<div class="ama-tl-item" style="--tl-color: #AF865D; transition-delay: 0.28s;">
+<span class="ama-tl-dot" aria-hidden="true"></span>
+<div class="ama-tl-year">2024</div>
+<div class="ama-tl-body">
+<h3 class="ama-tl-title">Cursos e Itinerante</h3>
+<p class="ama-tl-desc">Início do Projeto Capacitar e mutirões do AMA Itinerante</p>
+</div>
+</div>
+<div class="ama-tl-item" style="--tl-color: #634D44; transition-delay: 0.38s;">
+<span class="ama-tl-dot" aria-hidden="true"></span>
+<div class="ama-tl-year">2025</div>
+<div class="ama-tl-body">
+<h3 class="ama-tl-title">Geração de Renda</h3>
+<p class="ama-tl-desc">Projeto Mulheres Empreendedoras e fortalecimento do Acolher</p>
+</div>
+</div>
+<div class="ama-tl-item" style="--tl-color: #634D44; transition-delay: 0.48s;">
+<span class="ama-tl-dot" aria-hidden="true"></span>
+<div class="ama-tl-year">2026</div>
+<div class="ama-tl-body">
+<h3 class="ama-tl-title">Metodologia Sophia</h3>
+<p class="ama-tl-desc">Tecnologia multissensorial, nova marca e governança (AGE)</p>
+</div>
+</div>
+<div class="ama-tl-item" style="--tl-color: #634D44; transition-delay: 0.58s;">
+<span class="ama-tl-dot" aria-hidden="true"></span>
+<div class="ama-tl-year">2027+</div>
+<div class="ama-tl-body">
+<h3 class="ama-tl-title">Expansão e Sede Própria</h3>
+<p class="ama-tl-desc">Mentoria Sebrae, Kits B2B e construção do Centro AMA</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Manifesto Institucional -->
+<section class="bg-background-500 border-t border-surface-200 py-20" id="manifesto">
+<div class="container mx-auto px-4 lg:px-8">
+<div class="bg-white border border-dashed border-surface-600 max-w-4xl mx-auto p-8 rounded-3xl md:p-14 anim delay-1">
+<div class="mb-6" aria-hidden="true">
+<svg class="w-12 h-12" fill="#AF865D" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<path d="M12.5 26C16.09 26 19 28.91 19 32.5C19 36.09 16.09 39 12.5 39C8.91 39 6 36.09 6 32.5C6 22.8 11.4 14.9 19.5 11.5L21.5 15.2C16.2 17.6 13.3 21.3 12.7 26H12.5ZM33.5 26C37.09 26 40 28.91 40 32.5C40 36.09 37.09 39 33.5 39C29.91 39 27 36.09 27 32.5C27 22.8 32.4 14.9 40.5 11.5L42.5 15.2C37.2 17.6 34.3 21.3 33.7 26H33.5Z"/>
+</svg>
+</div>
+<div class="font-sans leading-relaxed space-y-5 text-accent-800 text-base md:text-lg">
+<p>A empatia nos faz olhar para nós mesmos, e para os outros, com olhos que não julgam, mas acolhem. Por trás das aparências, todos carregam limites e dores. Reconhecer essa verdade não enfraquece: liberta!</p>
+<p>Ser sincero e ter a coragem de não mascarar as próprias fragilidades abre espaço para o autoconhecimento e para conexões mais verdadeiras; nos faz encontrar a força de ressignificar, de aprender e de se tornar mais humano.</p>
+<p>A sabedoria não nega a fragilidade, ela a acolhe como oportunidade de crescimento. Cada crise contém sementes de esperança, e o que hoje pesa pode, amanhã, nos dar estrutura para transformar a queda em impulso, o silêncio em escuta e a dor em possibilidade.</p>
+</div>
+<div class="mt-8 pt-6 border-t border-surface-200 flex justify-center">
+<img alt="Selo Instituto AMA — Amor que Acolhe, Sabedoria que Transforma" class="w-24 object-contain" src="assets/logo/selo-b2c.webp"/>
 </div>
 </div>
 </div>
@@ -452,6 +662,28 @@
 <!-- Bloco de Impacto e Métricas Auditadas (ESG) -->
 <!-- Diretoria Executiva -->
 <section class="bg-background-500 overflow-hidden py-24 relative" id="diretoria">
+<style>
+    #diretoria .ama-avatars-4 img {
+        width: 4rem;
+        height: 4rem;
+        border-radius: 1.15rem;
+    }
+    @media (max-width: 639px) {
+        #diretoria [data-pgc="team-member"] {
+            padding: 1.5rem;
+        }
+        #diretoria .ama-avatars-3 img {
+            width: 3.75rem;
+            height: 3.75rem;
+            border-radius: 1.1rem;
+        }
+        #diretoria .ama-avatars-4 img {
+            width: 3.25rem;
+            height: 3.25rem;
+            border-radius: 1rem;
+        }
+    }
+</style>
 <div class="container mx-auto px-6 lg:px-8">
 <!-- Header -->
 <div class="mb-16 text-center max-w-3xl mx-auto space-y-3 anim delay-1">
@@ -614,7 +846,7 @@
 <!-- 10. Conselho Fiscal -->
 <div class="border border-surface-600 duration-300 flex flex-col group p-8 rounded-3xl space-y-2 transition-all hover:-translate-y-2 hover:bg-background-50 hover:border-primary-200 hover:shadow-xl" data-pgc="team-member">
 <div class="flex flex-wrap gap-4 items-center relative">
-<div class="flex items-center -space-x-3 shrink-0">
+<div class="flex items-center -space-x-3 shrink-0 ama-avatars-3">
 <img alt="Maria do Carmo Pereira Marques dos Anjos" class="h-20 object-cover rounded-3xl w-20 duration-300 shadow-sm transition-all ring-2 ring-white group-hover:scale-105 group-hover:shadow-md" data-pgc-field="avatar" src="assets/img/avatar/maria-do-carmo-marques.webp"/><img alt="Solange Cristina Pereira Ribeiro" class="h-20 object-cover rounded-3xl w-20 duration-300 shadow-sm transition-all ring-2 ring-white group-hover:scale-105 group-hover:shadow-md" data-pgc-field="avatar" src="assets/img/avatar/solange-pereira.webp"/><img alt="João Carlos Silva" class="h-20 object-cover rounded-3xl w-20 duration-300 shadow-sm transition-all ring-2 ring-white group-hover:scale-105 group-hover:shadow-md" data-pgc-field="avatar" src="assets/img/avatar/joao-carlos.webp"/>
 </div>
 <div class="flex-1 min-w-44">
@@ -628,7 +860,7 @@
 </div>
 <div class="border border-surface-600 duration-300 flex flex-col group p-8 rounded-3xl space-y-2 transition-all hover:-translate-y-2 hover:bg-background-50 hover:border-primary-200 hover:shadow-xl" data-pgc="team-member">
 <div class="flex flex-wrap gap-4 items-center relative">
-<div class="flex items-center -space-x-3 shrink-0">
+<div class="flex items-center -space-x-3 shrink-0 ama-avatars-3">
 <img alt="Dallyon Estrela" class="h-20 object-cover rounded-3xl w-20 duration-300 shadow-sm transition-all ring-2 ring-white group-hover:scale-105 group-hover:shadow-md" data-pgc-field="avatar" src="assets/img/avatar/dallyon-estrela.webp"/><img alt="Marcilene Nazaré" class="h-20 object-cover rounded-3xl w-20 duration-300 shadow-sm transition-all ring-2 ring-white group-hover:scale-105 group-hover:shadow-md" data-pgc-field="avatar" src="assets/img/avatar/marcilene-almeida.webp"/><img alt="Jaciara Chagas" class="h-20 object-cover rounded-3xl w-20 duration-300 shadow-sm transition-all ring-2 ring-white group-hover:scale-105 group-hover:shadow-md" data-pgc-field="avatar" src="assets/img/avatar/jaciara-chagas.webp"/>
 </div>
 <div class="flex-1 min-w-44">
@@ -642,7 +874,7 @@
 </div>
 <div class="border border-surface-600 duration-300 flex flex-col group p-8 rounded-3xl space-y-2 transition-all hover:-translate-y-2 hover:bg-background-50 hover:border-primary-200 hover:shadow-xl" data-pgc="team-member">
 <div class="flex flex-wrap gap-4 items-center relative">
-<div class="flex items-center -space-x-3 shrink-0">
+<div class="flex items-center -space-x-3 shrink-0 ama-avatars-4">
 <img alt="Maria dos Anjos" class="h-20 object-cover rounded-3xl w-20 duration-300 shadow-sm transition-all ring-2 ring-white group-hover:scale-105 group-hover:shadow-md" data-pgc-field="avatar" src="assets/img/avatar/dos-anjos.webp"/><img alt="Obiane Oliveira" class="h-20 object-cover rounded-3xl w-20 duration-300 shadow-sm transition-all ring-2 ring-white group-hover:scale-105 group-hover:shadow-md" data-pgc-field="avatar" src="assets/img/avatar/obiane-oliveira.webp"/><img alt="Renata" class="h-20 object-cover rounded-3xl w-20 duration-300 shadow-sm transition-all ring-2 ring-white group-hover:scale-105 group-hover:shadow-md" data-pgc-field="avatar" src="assets/img/avatar/renata.webp"/><img alt="Hudson Cabral" class="h-20 object-cover rounded-3xl w-20 duration-300 shadow-sm transition-all ring-2 ring-white group-hover:scale-105 group-hover:shadow-md" data-pgc-field="avatar" src="assets/img/avatar/hudson.webp"/>
 </div>
 <div class="flex-1 min-w-44">
@@ -657,7 +889,7 @@
 <!-- Coordenação do Projeto AMA -->
 <div class="border border-surface-600 duration-300 flex flex-col group p-8 rounded-3xl space-y-2 transition-all hover:-translate-y-2 hover:bg-background-50 hover:border-primary-200 hover:shadow-xl" data-pgc="team-member">
 <div class="flex flex-wrap gap-4 items-center relative">
-<div class="flex items-center -space-x-3 shrink-0">
+<div class="flex items-center -space-x-3 shrink-0 ama-avatars-3">
 <img alt="Clênio Ramos" class="h-20 object-cover rounded-3xl w-20 duration-300 shadow-sm transition-all ring-2 ring-white group-hover:scale-105 group-hover:shadow-md" data-pgc-field="avatar" src="assets/img/avatar/clenio-ramos.webp"/><img alt="Auri Silva" class="h-20 object-cover rounded-3xl w-20 duration-300 shadow-sm transition-all ring-2 ring-white group-hover:scale-105 group-hover:shadow-md" data-pgc-field="avatar" src="assets/img/avatar/auri-silva.webp"/><img alt="Rosileide Fernandes" class="h-20 object-cover rounded-3xl w-20 duration-300 shadow-sm transition-all ring-2 ring-white group-hover:scale-105 group-hover:shadow-md" data-pgc-field="avatar" src="assets/img/avatar/leide.webp"/>
 </div>
 <div class="flex-1 min-w-44">
@@ -671,9 +903,9 @@
 </div>
 </div>
 <!-- Administração do Instituto -->
-<div class="mt-20 pt-16 border-t border-surface-200" id="administracao">
+<div class="mt-12 pt-20 border-t border-surface-200" id="administracao">
 <div class="mb-12 text-center max-w-3xl mx-auto space-y-3 anim delay-1">
-<h2 class="font-extrabold text-2xl text-primary-500 tracking-tight md:text-3xl">Administração do Instituto</h2>
+<h2 class="font-extrabold text-3xl text-primary-500 tracking-tight md:text-4xl">Administração do Instituto</h2>
 <p class="font-sans max-w-xl mx-auto text-accent-800 text-sm">Equipe dedicada à gestão administrativa, organização financeira e suporte operacional contínuo do Instituto AMA.</p>
 </div>
 <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch anim delay-2">

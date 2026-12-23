@@ -491,8 +491,8 @@ Ler artigo completo
 </template>
 </div>
 </section>
-<!-- Filtros e Busca -->
-<section class="bg-background-500 border-b border-surface-200 py-6 shadow-xs sticky top-16 z-40">
+<!-- Filtros e Busca (exibidos apenas quando há notícias publicadas) -->
+<section class="bg-background-500 border-b border-surface-200 py-6 shadow-xs sticky top-16 z-40" x-show="!loading && articles.length > 0" x-cloak>
 <div class="container mx-auto px-4 lg:px-8 anim delay-2">
 <div class="flex flex-col md:flex-row items-center justify-between gap-4">
 <!-- Botões de Categoria -->

@@ -934,7 +934,8 @@ const initScrollObserver = () => {
       }
     });
   }, {
-    threshold: 0.20,
+    threshold: 0.01,
+    rootMargin: '0px 0px -20px 0px',
   });
 
   document.querySelectorAll('.anim').forEach(el => observer.observe(el));
